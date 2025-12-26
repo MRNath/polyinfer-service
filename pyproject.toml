@@ -1,0 +1,22 @@
+[project]
+name = "model-reasoning-service"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "tritonclient[grpc]",
+    "python-multipart",
+    "grpcio",
+    "numpy",
+    "httpx",
+]
+
+[tool.uv]
+# Exclude perf-analyzer as it doesn't have wheels for all platforms
+# and is only needed for Triton performance testing
+override-dependencies = [
+    "perf-analyzer ; sys_platform == 'never'"
+]

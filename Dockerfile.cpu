@@ -1,0 +1,26 @@
+# CPU-Only Inference Container
+# Lightweight container without GPU dependencies
+
+FROM python:3.10-slim-bookworm
+
+WORKDIR /app
+
+# Install Python dependencies directly (onnxruntime wheel includes necessary libs)
+# Using SUSTech mirror for faster downloads in China
+RUN pip install --no-cache-dir \
+    fastapi uvicorn httpx pillow numpy onnxruntime pydantic \
+    --index-url https://mirrors.sustech.edu.cn/pypi/web/simple
+
+# Copy application files
+COPY cpu_inference.py main_cpu.py /app/
+COPY VERSION /app/VERSION
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD python -c "import httpx; r = httpx.get('http://localhost:8080/health', timeout=5); exit(0 if r.status_code == 200 else 1)" || exit 1
+
+# Expose port
+EXPOSE 8080
+
+# Run the application
+CMD ["uvicorn", "main_cpu:app", "--host", "0.0.0.0", "--port", "8080"]

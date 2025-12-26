@@ -1,0 +1,33 @@
+# CPU-Only Deployment for Disaster Recovery
+# Single container deployment without Triton Server
+
+services:
+  cpu-inference:
+    # 使用预构建镜像时指定镜像名称，启动时用 --no-build 跳过构建
+    image: model-reasoning-service-cpu-inference:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.cpu
+    container_name: cpu-inference-service
+    # 解除安全限制，允许 ONNX Runtime 创建线程
+    security_opt:
+      - seccomp:unconfined
+    ports:
+      - "${API_PORT:-8080}:8080"
+    volumes:
+      # Mount ONNX model file
+      - ./model_repository/dect_model/1/model.onnx:/app/model.onnx:ro
+      # Mount model version info
+      - ./model_repository/dect_model/model_version.json:/app/model_version.json:ro
+    environment:
+      - API_KEY=${API_KEY}
+      - MODEL_PATH=/app/model.onnx
+      - DEFAULT_MODEL_NAME=ensemble_model
+      - CACHE_DIR=/tmp/image_cache
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import httpx; r = httpx.get('http://localhost:8080/health', timeout=5); exit(0 if r.status_code == 200 else 1)" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

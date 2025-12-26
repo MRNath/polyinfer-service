@@ -1,0 +1,14 @@
+{
+    "version": "1.0.0",
+    "release_date": "2025-12-08",
+    "description": "Initial release",
+    "input_size": [
+        640,
+        640
+    ],
+    "classes": [
+        "target"
+    ],
+    "conf_threshold": 0.25,
+    "min_api_version": "1.0.0"
+}

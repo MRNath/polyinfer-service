@@ -1,0 +1,48 @@
+networks:
+  inference-net:
+    name: inference-network
+
+services:
+  triton-server:
+    # 使用预构建镜像时指定镜像名称，启动时用 --no-build 跳过构建
+    image: model-reasoning-service-triton-server:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.triton
+    container_name: triton-server
+    command: tritonserver --model-repository=/workspace/model_repository --model-control-mode=explicit --load-model=* --exit-on-error=false
+    volumes:
+      - ./model_repository:/workspace/model_repository
+    ports:
+      - "${TRITON_HTTP_PORT:-8000}:8000"
+      - "${TRITON_GRPC_PORT:-8001}:8001"
+      - "${TRITON_METRICS_PORT:-8002}:8002"
+    networks:
+      - inference-net
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [ gpu ]
+
+  api-service:
+    # 使用预构建镜像时指定镜像名称，启动时用 --no-build 跳过构建
+    image: model-reasoning-service-api-service:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: api-service
+    ports:
+      - "${API_PORT:-8080}:8080"
+    # volumes:
+    #   - ./main.py:/app/main.py
+    environment:
+      - API_KEY=${API_KEY}
+      - TRITON_GRPC_URL=triton-server:8001
+      - TRITON_HTTP_URL=http://triton-server:8000
+    networks:
+      - inference-net
+    depends_on:
+      - triton-server

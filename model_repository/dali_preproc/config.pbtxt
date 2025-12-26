@@ -1,0 +1,25 @@
+name: "dali_preproc"
+backend: "dali"
+max_batch_size: 4
+
+input [
+  {
+    name: "RAW_IMAGE"
+    data_type: TYPE_UINT8
+    dims: [ -1 ]
+  }
+]
+
+output [
+  {
+    name: "PREPROCESSED_IMAGE"
+    data_type: TYPE_FP32
+    dims: [ 3, 640, 640 ]
+  }
+]
+
+instance_group [
+  {
+    kind: KIND_AUTO
+  }
+]

@@ -1,0 +1,11 @@
+FROM nvcr.io/nvidia/tritonserver:24.06-py3-sdk
+
+# Install Python dependencies
+RUN pip install fastapi httpx uvicorn python-multipart numpy --index-url https://mirrors.sustech.edu.cn/pypi/web/simple
+
+WORKDIR /app
+
+# 只拷贝必要的代码文件
+COPY main.py ./
+
+ENTRYPOINT ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]

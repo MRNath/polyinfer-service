@@ -1,0 +1,11 @@
+{
+  "triton_version": 1,         
+  "business_version": "251204", 
+  "model_type": "yolov11x_fp32",
+  "update_time": "2025-12-05T10:00:00", 
+  "update_reason": "基于新数据训练的后端模型", 
+  "tensorrt_version": "10.1.0", 
+  "onnx_version": "1.16.0",
+  "md5": "57950610b208cba26f2b6ebb7c5aaebb",           
+  "status": "test"        
+}

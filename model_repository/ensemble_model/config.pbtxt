@@ -1,0 +1,60 @@
+name: "ensemble_model"
+platform: "ensemble"
+max_batch_size: 4
+
+input [
+  {
+    name: "RAW_IMAGE"
+    data_type: TYPE_UINT8
+    dims: [ -1 ]
+  }
+]
+
+output [
+  {
+    name: "IS_TARGET"
+    data_type: TYPE_INT32
+    dims: [ 1 ]
+  }
+]
+
+ensemble_scheduling {
+  step [
+    {
+      model_name: "dali_preproc"
+      model_version: -1
+      input_map {
+        key: "RAW_IMAGE"
+        value: "RAW_IMAGE"
+      }
+      output_map {
+        key: "PREPROCESSED_IMAGE"
+        value: "preprocessed_image_internal"
+      }
+    },
+    {
+      model_name: "dect_model"
+      model_version: -1
+      input_map {
+        key: "images"
+        value: "preprocessed_image_internal"
+      }
+      output_map {
+        key: "output0"
+        value: "detection_output_internal"
+      }
+    },
+    {
+      model_name: "postproc"
+      model_version: -1
+      input_map {
+        key: "detection_output"
+        value: "detection_output_internal"
+      }
+      output_map {
+        key: "IS_TARGET"
+        value: "IS_TARGET"
+      }
+    }
+  ]
+}
